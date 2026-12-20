@@ -72,6 +72,10 @@ fn domainql_boundaries() {
     for input in ["{ f(x: 1顧客) }", "{ f(x: 1.0円) }", "query顧客 { id }"] {
         assert!(parser::parse_query(input).is_err(), "{input}");
     }
+    assert!(parser::parse_query("fragment顧客 on Query { id }").is_err());
+    assert!(parser::parse_schema("type顧客 { id: Int }").is_err());
+    assert!(parser::parse_schema("enum状態 { READY }").is_err());
+    assert!(parser::parse_schema("extendtype 顧客 { id: Int }").is_err());
     parser::parse_schema("enum 状態 { true値 false値 null値 }").unwrap();
     parser::parse_query("{ 注文(状態: true値) }").unwrap();
 }

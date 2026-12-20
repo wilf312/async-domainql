@@ -8,6 +8,9 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     name: Run tests - Rust (${{ matrix.rust }}) on ${{ matrix.os }}

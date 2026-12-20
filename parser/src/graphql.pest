@@ -19,7 +19,7 @@ alias = { name ~ ":" }
 fragment_spread = { "..." ~ !type_condition ~ name ~ directives? }
 inline_fragment = { "..." ~ type_condition? ~ directives? ~ selection_set }
 
-fragment_definition = { "fragment" ~ name ~ type_condition ~ directives? ~ selection_set }
+fragment_definition = { &keyword_fragment ~ "fragment" ~ name ~ type_condition ~ directives? ~ selection_set }
 type_condition = ${ "on" ~ WHITESPACE+ ~ name }
 
 // Service //
@@ -28,55 +28,55 @@ service_document       = { SOI ~ type_system_definition+ ~ EOI }
 type_system_definition = { schema_definition | type_definition | directive_definition }
 
 schema_definition = {
-	"schema" ~ const_directives? ~ "{" ~ operation_type_definition+ ~ "}"
-	| extend ~ "schema" ~ (const_directives? ~ "{" ~ operation_type_definition+ ~ "}" | const_directives)
+	&keyword_schema ~ "schema" ~ const_directives? ~ "{" ~ operation_type_definition+ ~ "}"
+	| extend ~ &keyword_schema ~ "schema" ~ (const_directives? ~ "{" ~ operation_type_definition+ ~ "}" | const_directives)
 }
 operation_type_definition = { operation_type ~ ":" ~ name }
 
 type_definition = { scalar_type | object_type | interface_type | union_type | enum_type | input_object_type }
 
 scalar_type = {
-	string? ~ "scalar" ~ name ~ const_directives?
-	| extend ~ "scalar" ~ name ~ const_directives
+	string? ~ &keyword_scalar ~ "scalar" ~ name ~ const_directives?
+	| extend ~ &keyword_scalar ~ "scalar" ~ name ~ const_directives
 }
 
 object_type = {
-	string? ~ "type" ~ name ~ implements_interfaces? ~ const_directives? ~ fields_definition?
-	| extend ~ "type" ~ name ~ (implements_interfaces? ~ (const_directives? ~ fields_definition | const_directives) | implements_interfaces)
+	string? ~ &keyword_type ~ "type" ~ name ~ implements_interfaces? ~ const_directives? ~ fields_definition?
+	| extend ~ &keyword_type ~ "type" ~ name ~ (implements_interfaces? ~ (const_directives? ~ fields_definition | const_directives) | implements_interfaces)
 }
-implements_interfaces = { "implements" ~ "&"? ~ name ~ ("&" ~ name)* }
+implements_interfaces = { &keyword_implements ~ "implements" ~ "&"? ~ name ~ ("&" ~ name)* }
 
 interface_type = {
-	string? ~ "interface" ~ name ~ implements_interfaces? ~ const_directives? ~ fields_definition?
-	| extend ~ "interface" ~ name ~ implements_interfaces? ~ (const_directives? ~ fields_definition | const_directives)
+	string? ~ &keyword_interface ~ "interface" ~ name ~ implements_interfaces? ~ const_directives? ~ fields_definition?
+	| extend ~ &keyword_interface ~ "interface" ~ name ~ implements_interfaces? ~ (const_directives? ~ fields_definition | const_directives)
 }
 
 fields_definition = { "{" ~ field_definition+ ~ "}" }
 field_definition = { string? ~ name ~ arguments_definition? ~ ":" ~ type_ ~ const_directives? }
 
 union_type = {
-	string? ~ "union" ~ name ~ const_directives? ~ union_member_types?
-	| extend ~ "union" ~ name ~ (const_directives? ~ union_member_types | const_directives)
+	string? ~ &keyword_union ~ "union" ~ name ~ const_directives? ~ union_member_types?
+	| extend ~ &keyword_union ~ "union" ~ name ~ (const_directives? ~ union_member_types | const_directives)
 }
 union_member_types = { "=" ~ "|"? ~ name ~ ("|" ~ name)* }
 
 enum_type = {
-	string? ~ "enum" ~ name ~ const_directives? ~ enum_values?
-	| extend ~ "enum" ~ name ~ (const_directives? ~ enum_values | const_directives)
+	string? ~ &keyword_enum ~ "enum" ~ name ~ const_directives? ~ enum_values?
+	| extend ~ &keyword_enum ~ "enum" ~ name ~ (const_directives? ~ enum_values | const_directives)
 }
 enum_values = { "{" ~ enum_value_definition+ ~ "}" }
 enum_value_definition = { string? ~ enum_value ~ const_directives? }
 
 input_object_type = {
-	string? ~ "input" ~ name ~ const_directives? ~ input_fields_definition?
-	| extend ~ "input" ~ name ~ (const_directives? ~ input_fields_definition | const_directives)
+	string? ~ &keyword_input ~ "input" ~ name ~ const_directives? ~ input_fields_definition?
+	| extend ~ &keyword_input ~ "input" ~ name ~ (const_directives? ~ input_fields_definition | const_directives)
 }
 input_fields_definition = { "{" ~ input_value_definition+ ~ "}" }
 
-extend = { "extend" }
+extend = @{ "extend" ~ !name_continue }
 
-directive_definition = { string? ~ "directive" ~ "@" ~ name ~ arguments_definition? ~ repeatable ~ "on" ~ directive_locations }
-repeatable = { "repeatable"? }
+directive_definition = { string? ~ &keyword_directive ~ "directive" ~ "@" ~ name ~ arguments_definition? ~ repeatable ~ &keyword_on ~ "on" ~ directive_locations }
+repeatable = { (&keyword_repeatable ~ "repeatable")? }
 directive_locations = { "|"? ~ directive_location ~ ("|" ~ directive_location)* }
 directive_location = {
 	"QUERY"
@@ -181,3 +181,17 @@ name_continue = @{
     | '\u{3099}'..'\u{309A}' | '\u{FF10}'..'\u{FF19}'
 }
 name = @{ name_start ~ name_continue* }
+
+// Keyword lookaheads use atomic rules to test the immediate scalar boundary.
+keyword_fragment = @{ "fragment" ~ !name_continue }
+keyword_schema = @{ "schema" ~ !name_continue }
+keyword_scalar = @{ "scalar" ~ !name_continue }
+keyword_type = @{ "type" ~ !name_continue }
+keyword_implements = @{ "implements" ~ !name_continue }
+keyword_interface = @{ "interface" ~ !name_continue }
+keyword_union = @{ "union" ~ !name_continue }
+keyword_enum = @{ "enum" ~ !name_continue }
+keyword_input = @{ "input" ~ !name_continue }
+keyword_directive = @{ "directive" ~ !name_continue }
+keyword_on = @{ "on" ~ !name_continue }
+keyword_repeatable = @{ "repeatable" ~ !name_continue }
