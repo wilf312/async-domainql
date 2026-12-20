@@ -9,6 +9,7 @@ on:
 
 jobs:
   publish:
+    if: github.repository == 'async-graphql/async-graphql'
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false

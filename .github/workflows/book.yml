@@ -9,6 +9,7 @@ on:
 
 jobs:
   deploy_en:
+    if: github.repository == 'async-graphql/async-graphql'
     name: Deploy book on gh-pages
     runs-on: ubuntu-22.04
     steps:
