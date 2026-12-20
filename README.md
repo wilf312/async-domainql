@@ -1,3 +1,40 @@
+# async-domainql
+
+This fork of [async-graphql](https://github.com/async-graphql/async-graphql)
+supports [DomainQL identifiers](https://github.com/wilf312/domainql-spec/blob/main/domainql/identifiers.md)
+in schema definitions and executable operations. The Rust crate name remains
+`async-graphql`.
+
+### Export a schema
+
+From this checkout, generate SDL for the [sample Rust model](domainql/model.rs).
+
+```sh
+cargo run --quiet -p async-graphql --example domainql-sdl > schema.graphql
+cargo test -p async-graphql --test domainql
+```
+
+For an existing schema, use `schema.sdl()`. Load the file in
+[domainql.tada](https://github.com/wilf312/domainql.tada) for TypeScript inference.
+The sample accepts this operation with variables `{"番号":"A1"}`.
+
+```text
+query 照会($番号: String!) {
+  注文(番号: $番号) {
+    客户
+    상태
+    𠮷２
+  }
+}
+```
+
+Use `#[graphql(name = "𠮷２")]` to set an exact public name independently
+of Rust identifiers and the derive macros' casing conventions. The parser
+compares name spellings without Unicode normalization. Standard GraphQL
+tools may reject these names.
+
+## Upstream documentation
+
 <div align="center">
 <samp>
 

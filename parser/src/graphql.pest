@@ -106,7 +106,7 @@ input_value_definition = { string? ~ name ~ ":" ~ type_ ~ default_value? ~ const
 
 // Common //
 
-operation_type = { "query" | "mutation" | "subscription" }
+operation_type = @{ ("query" | "mutation" | "subscription") ~ !name_continue }
 
 default_value = { "=" ~ const_value }
 
@@ -141,9 +141,9 @@ string_character = {
 // slightly and disallow non-scalar value code points at the parsing level.
 unicode_scalar_value_hex = { !(^"d" ~ ('8'..'9' | 'a'..'f' | 'A'..'F')) ~ ASCII_HEX_DIGIT{4} }
 
-boolean = { "true" | "false" }
+boolean = @{ ("true" | "false") ~ !name_continue }
 
-null = { "null" }
+null = @{ ("null") ~ !name_continue }
 
 enum_value = ${ !(boolean | null) ~ name }
 
@@ -166,5 +166,18 @@ arguments       = { "(" ~       argument+ ~ ")" }
 const_argument = { name ~ ":" ~ const_value }
 argument       = { name ~ ":" ~       value }
 
-name_start = @{ (ASCII_ALPHA | "_") }
-name = @{ name_start ~ (ASCII_ALPHA | ASCII_DIGIT | "_")* }
+// DomainQL, Unicode 17.0. These ranges are independent of the host Unicode version.
+name_start = @{
+    ASCII_ALPHA | "_"
+    | '\u{1100}'..'\u{1112}' | '\u{1161}'..'\u{1175}' | '\u{11A8}'..'\u{11C2}' | '\u{AC00}'..'\u{D7A3}'
+    | "\u{3005}" | "\u{3007}" | '\u{3041}'..'\u{3096}' | '\u{309D}'..'\u{309F}'
+    | '\u{30A1}'..'\u{30FA}' | '\u{30FC}'..'\u{30FF}' | '\u{31F0}'..'\u{31FF}'
+    | '\u{3400}'..'\u{4DBF}' | '\u{4E00}'..'\u{9FFF}' | '\u{20000}'..'\u{2A6DF}'
+    | '\u{2A700}'..'\u{2B81D}' | '\u{2B820}'..'\u{2CEAD}' | '\u{2CEB0}'..'\u{2EBE0}'
+    | '\u{2EBF0}'..'\u{2EE5D}' | '\u{30000}'..'\u{3134A}' | '\u{31350}'..'\u{33479}'
+}
+name_continue = @{
+    name_start | ASCII_DIGIT
+    | '\u{3099}'..'\u{309A}' | '\u{FF10}'..'\u{FF19}'
+}
+name = @{ name_start ~ name_continue* }

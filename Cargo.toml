@@ -37,6 +37,10 @@ graphiql = ["dep:askama"]
 raw_value = ["async-graphql-value/raw_value"]
 boxed-trait = ["async-graphql-derive/boxed-trait"]
 
+[[example]]
+name = "domainql-sdl"
+path = "domainql/sdl.rs"
+
 [[bench]]
 harness = false
 name = "static_schema"
